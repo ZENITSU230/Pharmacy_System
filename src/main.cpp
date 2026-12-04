@@ -1,36 +1,74 @@
-#include "Medicine.h"
+#include "Inventory.h"
 #include <iostream>
 #include <stdexcept>
+
 using namespace std;
+
 int main() {
-  Medicine ob1("Panadol", "Tablet", 50, 100);
+  Inventory inventory;
+
+  cout << "\n========== ADD MEDICINES ==========\n";
+
   try {
-    ob1.addStock(0);
-    cout << ob1.getQuantity() << endl;
-  } catch (const invalid_argument &error) {
-    cout << error.what() << endl;
+    inventory.addMedicine("Panadol", "Tablet", 50, 100);
+    inventory.addMedicine("Brufen", "Tablet", 30, 50);
+    inventory.addMedicine("Vitamin C", "Capsule", 80, 25);
+    cout << "Medicines added successfully!\n";
+  } catch (const invalid_argument &e) {
+    cout << "Error: " << e.what() << endl;
   }
-  try {
-    ob1.removeStock(0);
-    cout << ob1.getQuantity() << endl;
-  } catch (const invalid_argument &error) {
-    cout << error.what() << endl;
+
+  cout << "\n========== ALL MEDICINES ==========\n";
+  inventory.showMedicines();
+
+  cout << "\n========== FIND MEDICINE ==========\n";
+
+  Medicine *found = inventory.findMedicine(1);
+
+  if (found != nullptr) {
+    cout << "Name: " << found->getName() << endl;
+    cout << "Type: " << found->getType() << endl;
+    cout << "Price: " << found->getPrice() << endl;
+    cout << "Quantity: " << found->getQuantity() << endl;
+  } else {
+    cout << "Medicine not found!\n";
   }
-  try {
-    ob1.removeStock(200);
-    cout << ob1.getQuantity() << endl;
-  } catch (const invalid_argument &error) {
-    cout << error.what() << endl;
+
+  cout << "\n========== FIND INVALID ID ==========\n";
+
+  found = inventory.findMedicine(999);
+
+  if (found == nullptr) {
+    cout << "Medicine not found!\n";
   }
-  try {
-    ob1.setPrice(0);
-  } catch (const invalid_argument &error) {
-    cout << error.what() << endl;
+
+  cout << "\n========== REMOVE MEDICINE ==========\n";
+  inventory.removeMedicine(2);
+
+  cout << "\n========== AFTER REMOVAL ==========\n";
+  inventory.showMedicines();
+
+  cout << "\n========== REMOVE INVALID ID ==========\n";
+  inventory.removeMedicine(999);
+
+  cout << "\n========== TEST MEDICINE OPERATIONS ==========\n";
+
+  found = inventory.findMedicine(1);
+
+  if (found != nullptr) {
+    try {
+      found->addStock(20);
+      cout << "After adding stock: " << found->getQuantity() << endl;
+
+      found->removeStock(10);
+      cout << "After removing stock: " << found->getQuantity() << endl;
+
+      found->setPrice(60);
+      cout << "After changing price: " << found->getPrice() << endl;
+    } catch (const invalid_argument &e) {
+      cout << "Error: " << e.what() << endl;
+    }
   }
-  try {
-    Medicine ob2("panatoz", "Tablet", 0, 200);
-  } catch (const invalid_argument &error) {
-    cout << error.what() << endl;
-  }
+
   return 0;
 }
