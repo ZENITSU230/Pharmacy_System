@@ -1,22 +1,24 @@
 #ifndef MEDICINE_H
 #define MEDICINE_H
-#include <iostream>
 #include <string>
-using namespace std;
 class Medicine {
 private:
+  int quantity;
   int id;
-  string name;
-  string type;
+  std::string name;
+  std::string type;
   int price;
   inline static int nextId = 1;
 
 public:
-  Medicine(string n, string t, int p);
-  string getName() const;
-  string getType() const;
+  Medicine(std::string n, std::string t, int p, int q);
+  std::string getName() const;
+  std::string getType() const;
   int getPrice() const;
   int getId() const;
+  int getQuantity() const;
+  void addStock(int n);
+  void removeStock(int n);
   void setPrice(int p);
 };
 #endif
