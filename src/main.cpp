@@ -1,73 +1,66 @@
-#include "Inventory.h"
+#include "Sales.h"
+#include <exception>
 #include <iostream>
-#include <stdexcept>
-
-using namespace std;
 
 int main() {
   Inventory inventory;
+  Sales sales;
 
-  cout << "\n========== ADD MEDICINES ==========\n";
-
+  // Add medicines
   try {
     inventory.addMedicine("Panadol", "Tablet", 50, 100);
-    inventory.addMedicine("Brufen", "Tablet", 30, 50);
-    inventory.addMedicine("Vitamin C", "Capsule", 80, 25);
-    cout << "Medicines added successfully!\n";
-  } catch (const invalid_argument &e) {
-    cout << "Error: " << e.what() << endl;
+    inventory.addMedicine("Brufen", "Tablet", 30, 20);
+    std::cout << "Medicines added successfully!\n";
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
   }
 
-  cout << "\n========== ALL MEDICINES ==========\n";
-  inventory.showMedicines();
-
-  cout << "\n========== FIND MEDICINE ==========\n";
-
-  Medicine *found = inventory.findMedicine(1);
-
-  if (found != nullptr) {
-    cout << "Name: " << found->getName() << endl;
-    cout << "Type: " << found->getType() << endl;
-    cout << "Price: " << found->getPrice() << endl;
-    cout << "Quantity: " << found->getQuantity() << endl;
-  } else {
-    cout << "Medicine not found!\n";
+  // Test 1: Valid sale
+  std::cout << "\n--- Test 1: Valid Sale ---\n";
+  try {
+    float total = sales.sellMedicine(inventory, 1, 10);
+    std::cout << "Total price: " << total << '\n';
+    std::cout << "Remaining stock: " << inventory.findMedicine(1)->getQuantity()
+              << '\n';
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
   }
 
-  cout << "\n========== FIND INVALID ID ==========\n";
-
-  found = inventory.findMedicine(999);
-
-  if (found == nullptr) {
-    cout << "Medicine not found!\n";
+  // Test 2: Sell more than available
+  std::cout << "\n--- Test 2: Insufficient Stock ---\n";
+  try {
+    float total = sales.sellMedicine(inventory, 2, 50);
+    std::cout << "Total price: " << total << '\n';
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
   }
 
-  cout << "\n========== REMOVE MEDICINE ==========\n";
-  inventory.removeMedicine(2);
+  // Test 3: Invalid medicine ID
+  std::cout << "\n--- Test 3: Invalid ID ---\n";
+  try {
+    float total = sales.sellMedicine(inventory, 999, 5);
+    std::cout << "Total price: " << total << '\n';
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
+  }
 
-  cout << "\n========== AFTER REMOVAL ==========\n";
-  inventory.showMedicines();
+  // Test 4: Invalid quantity
+  std::cout << "\n--- Test 4: Invalid Quantity ---\n";
+  try {
+    float total = sales.sellMedicine(inventory, 1, 0);
+    std::cout << "Total price: " << total << '\n';
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
+  }
 
-  cout << "\n========== REMOVE INVALID ID ==========\n";
-  inventory.removeMedicine(999);
-
-  cout << "\n========== TEST MEDICINE OPERATIONS ==========\n";
-
-  found = inventory.findMedicine(1);
-
-  if (found != nullptr) {
-    try {
-      found->addStock(20);
-      cout << "After adding stock: " << found->getQuantity() << endl;
-
-      found->removeStock(10);
-      cout << "After removing stock: " << found->getQuantity() << endl;
-
-      found->setPrice(60);
-      cout << "After changing price: " << found->getPrice() << endl;
-    } catch (const invalid_argument &e) {
-      cout << "Error: " << e.what() << endl;
-    }
+  // Test 5: Import medicine
+  std::cout << "\n--- Test 5: Import Stock ---\n";
+  try {
+    sales.importMedicine(inventory, 1, 30);
+    std::cout << "New stock: " << inventory.findMedicine(1)->getQuantity()
+              << '\n';
+  } catch (const std::exception &e) {
+    std::cout << "Error: " << e.what() << '\n';
   }
 
   return 0;
